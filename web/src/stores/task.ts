@@ -9,11 +9,16 @@ import type {
   UpdateTaskRequest,
 } from "@/types";
 
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Request failed";
+}
+
 interface TaskState {
   tasks: Task[];
   tasksById: Record<string, Task>;
   tasksByStatus: Record<string, Task[]>;
   isLoading: boolean;
+  error: string | null;
   total: number;
   page: number;
   perPage: number;
@@ -39,6 +44,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   tasksById: {},
   tasksByStatus: {},
   isLoading: false,
+  error: null,
   total: 0,
   page: 1,
   perPage: 50,
@@ -48,7 +54,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     projectId: string,
     params?: Record<string, string | number | undefined>,
   ) => {
-    set({ isLoading: true });
+    set({ isLoading: true, error: null });
     try {
       const data = await api<PaginatedResponse<Task>>(
         `/api/v1/projects/${projectId}/tasks`,
@@ -66,22 +72,44 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         perPage: data.per_page ?? data.page_size ?? 50,
         hasMore: data.has_more,
         isLoading: false,
+        error: null,
       });
       get().groupByStatus();
-    } catch {
-      set({ isLoading: false });
+    } catch (error) {
+      set({
+        tasks: [],
+        tasksByStatus: {},
+        isLoading: false,
+        error: getErrorMessage(error),
+        total: 0,
+        page: 1,
+        perPage: 50,
+        hasMore: false,
+      });
     }
   },
 
   fetchTask: async (taskId: string): Promise<Task> => {
-    const task = await api<Task>(`/api/v1/tasks/${taskId}`);
-    set((state) => ({
-      tasksById: {
-        ...state.tasksById,
-        [task.id]: task,
-      },
-    }));
-    return task;
+    set({ error: null });
+    try {
+      const task = await api<Task>(`/api/v1/tasks/${taskId}`);
+      set((state) => ({
+        tasksById: {
+          ...state.tasksById,
+          [task.id]: task,
+        },
+        error: null,
+      }));
+      return task;
+    } catch (error) {
+      set((state) => ({
+        tasksById: Object.fromEntries(
+          Object.entries(state.tasksById).filter(([id]) => id !== taskId),
+        ),
+        error: getErrorMessage(error),
+      }));
+      throw error;
+    }
   },
 
   createTask: async (
