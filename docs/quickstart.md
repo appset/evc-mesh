@@ -8,12 +8,15 @@ Get evc-mesh running in 5 minutes.
 
 ```bash
 cd /path/to/evc-mesh
+cd deploy/docker/mesh
 docker compose up -d
+# or from the repo root: make docker-up
 ```
 
 This starts PostgreSQL, Redis, NATS, and MinIO. Wait for all containers to be healthy:
 
 ```bash
+cd /path/to/evc-mesh/deploy/docker/mesh
 docker compose ps
 ```
 
@@ -57,7 +60,7 @@ The frontend starts at http://localhost:3000.
 ## Step 4: Register and Create Your Workspace
 
 1. Open http://localhost:3000
-2. Click **Register** and create an account
+2. Log in with the default admin account: `admin@localhost` / `Admin123` (or register a new one)
 3. Create a **workspace** (e.g. "My Team")
 4. Create a **project** (e.g. "Backend API")
 5. Add some **tasks** via the kanban board
@@ -157,6 +160,6 @@ With evc-mesh connected, Claude Code can:
 ## Next Steps
 
 - Read [Self-Hosting Guide](self-hosting.md) for production deployment, backup, and security hardening
-- Read [MCP Tool Reference](mcp-reference.md) for detailed documentation on all 34 MCP tools
+- Read [MCP Tool Reference](mcp-reference.md) for detailed documentation on all 45 MCP tools
 - Read the [OpenAPI spec](openapi.yaml) or visit `http://localhost:8005/docs` for the full REST API reference
 - Set up multiple agents to explore multi-agent collaboration via the event bus
